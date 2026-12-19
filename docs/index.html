@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solid Rock - Wear OS Hub</title>
+          
+    <style>
+               /* Selettore Lingue Moderno in Alto a Destra */
+        .lang-selector-container { width: 100%; max-width: 550px; display: flex; justify-content: flex-end; margin-bottom: 15px; position: relative; z-index: 9999 !important; }
+        .lang-dropdown { position: relative; display: inline-block; }
+        .lang-dropbtn { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.15); color: var(--text-main); padding: 10px 16px; font-size: 0.9rem; font-weight: 600; border-radius: 14px; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: background 0.2s; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+        .lang-dropbtn:hover { background: rgba(255, 255, 255, 0.12); }
+        .lang-dropdown-content { display: none; position: absolute; right: 0; background: #0f121d; min-width: 170px; box-shadow: 0 15px 35px rgba(0,0,0,0.6); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 14px; padding: 6px; margin-top: 6px; z-index: 99999 !important; }
+        .lang-dropdown-content a { color: var(--text-main); padding: 10px 12px; text-decoration: none; display: flex; align-items: center; gap: 10px; font-size: 0.9rem; border-radius: 10px; transition: background 0.2s; }
+        .lang-dropdown-content a:hover { background: rgba(255, 255, 255, 0.08); }
+        .lang-dropdown:hover .lang-dropdown-content { display: block; }
+        
+        /* Stili per la tabella di confronto in codice HTML */
+        .comparison-table { width: 100%; border-collapse: collapse; margin-top: 15px; background: rgba(255,255,255,0.01); border-radius: 16px; overflow: hidden; border: 1px solid var(--card-border); }
+        .comparison-table th { padding: 12px; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; text-align: left; }
+        .comparison-table th.free-th { background: #1e3a8a; color: #fff; }
+        .comparison-table th.full-th { background: #78350f; color: var(--full-color); }
+        .comparison-table td { padding: 14px; font-size: 0.9rem; line-height: 1.4; vertical-align: top; border: 1px solid var(--card-border); width: 50%; text-align: left; }
+        .comparison-table ul { list-style: none; }
+        .comparison-table li { margin-bottom: 8px; display: flex; align-items: flex-start; gap: 6px; color: var(--text-main); }
+        .comparison-table li:last-child { margin-bottom: 0; }
+
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0b0d12 0%, #131722 100%);
+            --accent-color: #2563eb;
+            --accent-hover: #1d4ed8;
+            --full-color: #f59e0b;
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --card-border: rgba(255, 255, 255, 0.07);
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: '-apple-system', BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        body { background: var(--bg-gradient); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 40px 20px; overflow-x: hidden; }
+        .container { max-width: 550px; width: 100%; z-index: 10; display: flex; flex-direction: column; }
+        .brand-header { text-align: center; margin-bottom: 30px; width: 100%; }
+        .brand-logo { width: 95px; height: 95px; border-radius: 50%; margin: 0 auto 15px; display: block; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 2px solid var(--card-border); }
+        h1 { font-size: 2.2rem; font-weight: 800; letter-spacing: -0.04em; margin-bottom: 8px; color: #ffffff; }
+        .subtitle { color: var(--text-muted); font-size: 1rem; line-height: 1.5; }
+        .video-container { position: relative; width: 100%; padding-bottom: 177.77%; height: 0; border-radius: 28px; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.6); border: 1px solid var(--card-border); margin-bottom: 30px; background: #000; }
+        .video-container video { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+        .section-title { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--text-muted); margin: 25px 0 12px 5px; font-weight: 700; text-align: left; }
+        .features-grid { background: var(--card-bg); border: 1px solid var(--card-border); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-radius: 28px; padding: 22px; margin-bottom: 25px; box-shadow: 0 15px 35px rgba(0,0,0,0.3); text-align: left; }
+        .feature-item { display: flex; align-items: flex-start; gap: 14px; padding: 12px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.04); font-size: 0.95rem; line-height: 1.4; }
+        .feature-item:last-child { border-bottom: none; }
+        .icon-wrapper { font-size: 1.2rem; min-width: 24px; text-align: center; }
+        .feature-text { display: flex; flex-direction: column; }
+        .feature-text strong { color: #ffffff; margin-bottom: 2px; }
+        .feature-text span { color: var(--text-muted); font-size: 0.85rem; }
+        .badge-full { display: inline-flex; align-items: center; gap: 4px; background: rgba(245, 158, 11, 0.1); color: var(--full-color); padding: 2px 8px; border-radius: 8px; font-size: 0.75rem; font-weight: 600; margin-top: 6px; width: fit-content; }
+        .requirements-box { background: rgba(255, 255, 255, 0.01); border: 1px dashed var(--card-border); border-radius: 20px; padding: 16px; font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; text-align: left; margin-bottom: 30px; }
+        .main-cta { background: var(--accent-color); color: white; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 18px; border-radius: 20px; text-decoration: none; font-weight: 600; font-size: 1.1rem; margin-bottom: 15px; transition: transform 0.2s, background-color 0.2s; box-shadow: 0 8px 24px rgba(37, 99, 235, 0.25); text-align: center; }
+        .main-cta:hover { background: var(--accent-hover); transform: translateY(-2px); }
+        .secondary-cta { background: rgba(255, 255, 255, 0.04); border: 1px solid var(--card-border); color: #ffffff; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 16px; border-radius: 20px; text-decoration: none; font-weight: 500; font-size: 1rem; margin-bottom: 15px; transition: background-color 0.2s; text-align: center; }
+        .secondary-cta:hover { background: rgba(255, 255, 255, 0.08); }
+        .pdf-cta { background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); color: #f87171; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 16px; border-radius: 20px; text-decoration: none; font-weight: 500; font-size: 1rem; margin-bottom: 15px; transition: background-color 0.2s; text-align: center; }
+        .pdf-cta:hover { background: rgba(239, 68, 68, 0.2); }
+        footer { text-align: center; margin-top: 40px; font-size: 0.8rem; color: var(--text-muted); line-height: 1.4; }
+                /* Selettore Lingue Moderno in Alto a Destra */
+        .lang-selector-container {
+            width: 100%;
+            max-width: 550px;
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 100;
+        }
+        .lang-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+        .lang-dropbtn {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--card-border);
+            color: var(--text-main);
+            padding: 10px 16px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border-radius: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.2s;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+        .lang-dropbtn:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+        .lang-dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            background: #131722;
+            min-width: 160px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            padding: 6px;
+            margin-top: 6px;
+            z-index: 101;
+        }
+        .lang-dropdown-content a {
+            color: var(--text-main);
+            padding: 10px 12px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            border-radius: 10px;
+            transition: background 0.2s;
+        }
+        .lang-dropdown-content a:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .lang-dropdown:hover .lang-dropdown-content {
+            display: block;
+        }
+
+    </style>
+</head>
+<body>
+        <!-- SELETTORE LINGUE -->
+    <div class="lang-selector-container" style="margin-top: 20px;">
+        <div class="lang-dropdown">
+            <button class="lang-dropbtn">🇮🇹 Italiano ▾</button>
+            <div class="lang-dropdown-content">
+                <a href="index_en.html">🇬🇧 English</a>
+                <a href="index_es.html">🇪🇸 Español</a>
+                <a href="index_fr.html">🇫🇷 Français</a>
+                <a href="index_pt.html">🇵🇹 Português</a>
+                <a href="index_de.html">🇩🇪 Deutsch</a>
+                <a href="index_ru.html">🇷🇺 Русский</a>
+                <a href="index_bg.html">🇧🇬 Български</a>
+                <a href="index_tr.html">🇹🇷 Türkçe</a>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="container">
+        <!-- HEADER CON IL TUO NUOVO LOGO -->
+        <div class="brand-header">
+            <img src="logo_solid_rock.png" alt="Solid Rock Logo" class="brand-logo">
+            <h1>Solid Rock</h1>
+            <p class="subtitle">Ecosistema di notifiche standalone, messaggi scorrevoli e suonerie personalizzate (utilizza le stesse del tuo cellulare) per il tuo smartwatch.</p>
+        </div>
+
+        <!-- VIDEO DIMOSTRATIVO -->
+        <div class="video-container">
+            <video src="SolidRock_UV215_Video_Funzioni_it.mp4" autoplay loop muted playsinline></video>
+        </div>
+
+        <!-- REQUISITI DI SISTEMA -->
+        <div class="requirements-box">
+            <strong>⚙️ Requisiti di sistema:</strong><br>
+            Compatibile con orologi **Wear OS 5 e successivi** (es. Galaxy Watch 4/5/6/7/Ultra aggiornati, Pixel Watch 2/3) abbinati a telefoni **Android 8 o superiore**. Non compatibile con iPhone, Tizen o HarmonyOS.
+        </div>
+
+             <!-- INIZIO GRIGLIA CARATTERISTICHE COMPLETA -->
+        <div class="section-title">SUL QUADRANTE</div>
+        <div class="features-grid">
+            <div class="feature-item">
+                <div class="icon-wrapper">⌚</div>
+                <div class="feature-text">
+                    <span style="display: block; margin-bottom: 5px;">• Ora grande (anche LED Board e Stylus), data, foto del mittente o icona dell'app (Outlook, Wallet, Gmail…).</span>
+                    <span style="display: block; margin-bottom: 5px;">• Testo scorrevole con le notifiche (mittente e messaggio, «1 di 2»).</span>
+                    <span style="display: block; margin-bottom: 5px;">• Riga meteo completa: temperature, pioggia, percepita, umidità, pressione con tendenza, vento, UV, visibilità, neve, aria e pollini.</span>
+                    <span style="display: block; margin-bottom: 0px;">• Batteria, passi, sveglia ed eventi del calendario; icone rapide: microfono, un'app a scelta, impostazioni.</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-title">MESSAGGI</div>
+        <div class="features-grid">
+            <div class="feature-item">
+                <div class="icon-wrapper">💬</div>
+                <div class="feature-text">
+                    <span style="display: block; margin-bottom: 5px;">• Pagina del messaggio con foto subito sotto il nome (zoom), cronologia della chat in pillole e scorrimento ‹ ›.</span>
+                    <span style="display: block; margin-bottom: 5px;">• Risposte rapide, dettatura, tastiera, voce; risposta anche a messaggio già risposto.</span>
+                    <span style="display: block; margin-bottom: 5px;">• Anteprime di PDF, Word, Excel, PowerPoint, OpenDocument, CSV e RTF; video; lettura ad alta voce.</span>
+                    <span style="display: block; margin-bottom: 5px;">• Trascrizione automatica dei vocali WhatsApp; APK ricevuti in chat: «📦 Installa sull'orologio».</span>
+                    <span style="display: block; margin-bottom: 0px;">• Telegram diretto (due account): risposte e vocali nativi; foto, video e APK senza aprire la chat.</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="section-title">CHIAMATE</div>
+        <div class="features-grid">
+            <div class="feature-item">
+                <div class="icon-wrapper">📞</div>
+                <div class="feature-text">
+                    <span style="display: block; margin-bottom: 5px;">• Le chiamate arrivano dallo squillo del telefono: nome, suoneria del contatto, Rispondi / Rifiuta.</span>
+                    <span style="display: block; margin-bottom: 5px;">• Foto del contatto a tutto schermo come sfondo, tasti in primo piano.</span>
+                    <span style="display: block; margin-bottom: 5px;">• Facoltativo: Solid Rock come app Telefono dell'orologio (durata, muto, audio, volume, tastiera).</span>
+                    <span style="display: block; margin-bottom: 0px;">• Anche le chiamate WhatsApp con Rispondi / Rifiuta.</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-title">SUONERIE E VOLUMI</div>
+        <div class="features-grid">
+            <div class="feature-item">
+                <div class="icon-wrapper">🎵</div>
+                <div class="feature-text">
+                    <span style="display: block; margin-bottom: 5px;">• Suonerie per app, per contatto e per le chiamate; quelle della rubrica; file personali fino a 10 MB.</span>
+                    <span style="display: block; margin-bottom: 5px;">• Vibrazioni dedicate, silenzio notturno, rispetto del Non disturbare.</span>
+                    <span style="display: block; margin-bottom: 0px;">• Quattro volumi: notifiche, chiamate, lettura ad alta voce e sveglie dell'orologio (alza anche la voce).</span>
+                </div>
+            </div>
+        </div>
+                <div class="section-title">CONTROLLER E WIDGET</div>
+        <div class="features-grid">
+            <div class="feature-item">
+                <div class="icon-wrapper">📱</div>
+                <div class="feature-text">
+                    <span style="display: block; margin-bottom: 5px;">• Menu numerato con sottovoci a., b., c. che si aprono al tocco; STATO con le versioni sull'orologio e sul telefono.</span>
+                    <span style="display: block; margin-bottom: 5px;">• Pagina completa dei permessi: ogni riga ✓/✗ si tocca e apre l'impostazione.</span>
+                    <span style="display: block; margin-bottom: 0px;">• Widget: stato dell'orologio, WhatsApp e Telegram, prossima sveglia, «Trova orologio», velocità e volumi.</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-title">ALTRE FUNZIONI</div>
+        <div class="features-grid">
+            <div class="feature-item">
+                <div class="icon-wrapper">🚀</div>
+                <div class="feature-text">
+                    <span style="display: block; margin-bottom: 5px;">• SR Assistant <span class="badge-full">🔒 FULL</span> : tocca l'ora e parla: messaggi, chiamate, musica, timer, sveglie, «apri…», domande (Google Gemini).</span>
+                    <span style="display: block; margin-bottom: 5px;">• Sveglie dell'orologio impostate dal telefono, sveglia di riserva, anti-ghiaccio, trova telefono.</span>
+                    <span style="display: block; margin-bottom: 5px;">• Pagina meteo Attuale · 24 ore · 7 giorni con i colori del rischio; pagine Batteria e Salute (passi da mezzanotte).</span>
+                    <span style="display: block; margin-bottom: 0px;">• FREE e FULL (15 giorni di prova); statistiche anonime facoltative; 7 lingue.</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-title">DA SAPERE</div>
+        <div class="features-grid">
+            <div class="feature-item">
+                <div class="icon-wrapper">⚠️</div>
+                <div class="feature-text">
+                    <span style="display: block; margin-bottom: 5px;">• Serve un orologio Wear OS 5 o successivo e un telefono Android.</span>
+                    <span style="display: block; margin-bottom: 5px;">• Dopo l'aggiornamento alla 212 rimetti il quadrante (scegline un altro e poi torna su Solid Rock UV).</span>
+                    <span style="display: block; margin-bottom: 0px;">• WhatsApp directo è non ufficiale: WhatsApp può bloccare il numero.</span>
+                </div>
+            </div>
+        </div>
+
+               <div class="section-title">VERSIONE FREE E VERSIONE FULL</div>
+        <div class="features-grid" style="padding: 12px;">
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th class="free-th">Sempre gratis (FREE)</th>
+                        <th class="full-th">Solo nella FULL 🔒 FULL</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <ul>
+                                <li>• Quadrante con tutti i colori e i caratteri, AOD con le due voci a scelta</li>
+                                <li>• Testo scorrevole delle notifiche e pagina del messaggio in sola lettura</li>
+                                <li>• «Segna come letta», «Leggi ad alta voce», «Silenzia questo contatto», «Apri sul telefono»</li>
+                                <li>• Riga meteo, Agenda, pagina Rete con «Trova telefono»</li>
+                                <li>• Chiamate sull'orologio, sveglie dell'orologio impostate dal telefono, sveglia di riserva, anti-ghiaccio</li>
+                                <li>• Suoneria predefinita, volumi, Non disturbare</li>
+                                <li>• Avvisi delle nuove versioni</li>
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                <li>• Risposte dall'orologio: testo, dettatura, risposte rapide e vocali</li>
+                                <li>• WhatsApp diretto e Telegram diretto (due account)</li>
+                                <li>• Tasto verde: messaggio a voce, Audio WhatsApp, nota vocale</li>
+                                <li>• Suonerie e vibrazioni per app e per contatto</li>
+                                <li>• Foto, video, documenti e cronologia della chat; ascolto e trascrizione dei vocali; APK da installare</li>
+                                <li>• Pagine a schermo intero: previsioni meteo, Salute, Batteria e misura dei consumi</li>
+                                <li>• Backup e ripristino delle impostazioni (con le suonerie)</li>
+                                <li>• Widget del telefono</li>
+                                <li>• SR Assistant: comandi a voce e domande toccando l'ora</li>
+                            </ul>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+
+
+    
+
+        <!-- PULSANTI DI DOWNLOAD DIRETTO E HUB -->
+                <a href="https://github.com/fabio102cb/SolidRockUV/releases/latest/download/SolidRockUV.apk" class="main-cta" target="_blank">
+            📥 Scarica l'APK in Italiano (Supporto Chat)
+        </a>
+
+
+        <a href="https://t.me/Solid_Rock_Community/4/31" class="pdf-cta" target="_blank">
+            📄 Apri la Guida Funzioni Completa (PDF)
+        </a>
+
+
+        <a href="https://t.me/Solid_Rock_Community" class="secondary-cta" target="_blank">
+            🌐 Visita l'Hub Principale Telegram
+        </a>
+
+        <footer>
+            <p>© Solid Rock Ecosystem. Licenza attivabile con un semplice caffè.<br>Tutti i diritti riservati.</p>
+        </footer>
+    </div>
+
+</body>
+</html>
+
